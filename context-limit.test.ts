@@ -103,6 +103,15 @@ describe("longestMatch and resolveBudget", () => {
     expect(longestMatch([{ pattern: "a/b", value: 1, unit: "tokens" }], "c/d")).toBeUndefined()
   })
 
+  test("prefers an exact pattern over an equal-length wildcard", () => {
+    const tied = [
+      { pattern: "p/*", value: 100, unit: "tokens" as const },
+      { pattern: "p/m", value: 400, unit: "tokens" as const },
+    ]
+    expect(longestMatch(tied, "p/m")?.pattern).toBe("p/m")
+    expect(longestMatch([...tied].reverse(), "p/m")?.pattern).toBe("p/m")
+  })
+
   test("resolves a percent against the given window and clamps", () => {
     expect(resolveBudget(rules, "opencode-go/other", 1_000_000)).toBe(500_000)
     expect(resolveBudget(rules, "opencode-go/deepseek-v4.1-flash", 1_000_000)).toBe(128_000)

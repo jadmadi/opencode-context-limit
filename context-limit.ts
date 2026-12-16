@@ -11,7 +11,7 @@
 
 import { Plugin } from "@opencode/plugin"
 
-const VERSION = "2026.10.2"
+const VERSION = "2026.12.0"
 
 type Unit = "tokens" | "percent"
 type LimitKind = "context" | "output"
@@ -45,11 +45,23 @@ function matchPattern(pattern: string, key: string): boolean {
   return pattern === key
 }
 
+function isWildcard(pattern: string): boolean {
+  return pattern === "*" || pattern.endsWith("/*")
+}
+
 function longestMatch(rules: Rule[], key: string): Rule | undefined {
   let best: Rule | undefined
   for (const rule of rules) {
     if (!matchPattern(rule.pattern, key)) continue
-    if (!best || rule.pattern.length > best.pattern.length) best = rule
+    if (!best) {
+      best = rule
+      continue
+    }
+    if (rule.pattern.length > best.pattern.length) {
+      best = rule
+    } else if (rule.pattern.length === best.pattern.length && !isWildcard(rule.pattern) && isWildcard(best.pattern)) {
+      best = rule
+    }
   }
   return best
 }
